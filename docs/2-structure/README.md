@@ -7,51 +7,51 @@
 classDiagram
     direction LR
 
-    class Клієнт {
-        ім'я
-        електронна_пошта
-        телефон
+    class Customer {
+        name
+        email
+        phone
     }
 
-    class Технік {
-        ім'я
-        електронна_пошта
-        телефон
+    class Technician {
+        name
+        email
+        phone
     }
 
-    class Комп'ютер {
-        виробник
-        модель
-        серійний_номер
+    class Computer {
+        manufacturer
+        model
+        serialNumber
     }
 
-    class ЗаявкаНаРемонт {
-        опис
-        дата_створення
-        статус : СтатусЗаявки
+    class RepairRequest {
+        description
+        createdAt
+        status : RepairRequestStatus
     }
 
-    class ПослугаРемонту {
-        назва
-        опис
-        ціна
+    class RepairService {
+        name
+        description
+        price
     }
 
-    class СтатусЗаявки {
+    class RepairRequestStatus {
         <<enumeration>>
-        Створена
-        Прийнята
-        ВРоботі
-        Завершена
-        Скасована
+        Created
+        Accepted
+        InProgress
+        Completed
+        Cancelled
     }
 
-    Клієнт "1" -- "0..*" ЗаявкаНаРемонт : подає
-    Комп'ютер "1" -- "0..*" ЗаявкаНаРемонт : стосується
-    Технік "0..1" -- "0..*" ЗаявкаНаРемонт : виконує
-    ЗаявкаНаРемонт "0..*" -- "0..*" ПослугаРемонту : містить
+    Customer "1" -- "0..*" RepairRequest : submits
+    Computer "1" -- "0..*" RepairRequest : is repaired in
+    Technician "0..1" -- "0..*" RepairRequest : handles
+    RepairRequest "0..*" -- "0..*" RepairService : includes
 
-    ЗаявкаНаРемонт ..> СтатусЗаявки
+    RepairRequest ..> RepairRequestStatus
 ```
 
 ### How to read it
@@ -69,53 +69,53 @@ classDiagram
 
 ```mermaid
 erDiagram
-    клієнти ||--o{ заявки_на_ремонт : подають
-    комп'ютери ||--o{ заявки_на_ремонт : стосуються
-    техніки o|--o{ заявки_на_ремонт : виконують
-    заявки_на_ремонт ||--o{ заявки_послуги : містять
-    послуги_ремонту ||--o{ заявки_послуги : використовуються_у
+    customers ||--o{ repair_requests : submits
+    computers ||--o{ repair_requests : is_repaired_in
+    technicians o|--o{ repair_requests : handles
+    repair_requests ||--o{ repair_request_services : includes
+    repair_services ||--o{ repair_request_services : belongs_to
 
-    клієнти {
-        integer ідентифікатор PK
-        text ім'я
-        text електронна_пошта UK
-        text телефон
+    customers {
+        integer id PK
+        text name
+        text email UK
+        text phone
     }
 
-    техніки {
-        integer ідентифікатор PK
-        text ім'я
-        text електронна_пошта UK
-        text телефон
+    technicians {
+        integer id PK
+        text name
+        text email UK
+        text phone
     }
 
-    комп'ютери {
-        integer ідентифікатор PK
-        text виробник
-        text модель
-        text серійний_номер UK
+    computers {
+        integer id PK
+        text manufacturer
+        text model
+        text serial_number UK
     }
 
-    заявки_на_ремонт {
-        integer ідентифікатор PK
-        integer ідентифікатор_клієнта FK
-        integer ідентифікатор_комп'ютера FK
-        integer ідентифікатор_техніка FK
-        text опис
-        timestamp дата_створення
-        text статус
+    repair_requests {
+        integer id PK
+        integer customer_id FK
+        integer computer_id FK
+        integer technician_id FK
+        text description
+        timestamp created_at
+        text status
     }
 
-    послуги_ремонту {
-        integer ідентифікатор PK
-        text назва
-        text опис
-        decimal ціна
+    repair_services {
+        integer id PK
+        text name
+        text description
+        decimal price
     }
 
-    заявки_послуги {
-        integer ідентифікатор_заявки PK, FK
-        integer ідентифікатор_послуги PK, FK
+    repair_request_services {
+        integer repair_request_id PK, FK
+        integer repair_service_id PK, FK
     }
 ```
 
