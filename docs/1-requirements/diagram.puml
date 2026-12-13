@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+
+actor "Клієнт" as Customer
+actor "Технік" as Technician
+actor "SMS-сервіс" as SMS <<system>>
+
+rectangle "Система ремонту комп'ютерів" {
+    usecase "Подати заявку\nна ремонт" as UC_Submit
+    usecase "Переглянути статус\nзаявки" as UC_Status
+    usecase "Скасувати\nзаявку" as UC_Cancel
+
+    usecase "Прийняти заявку\nв роботу" as UC_Accept
+    usecase "Завершити\nремонт" as UC_Complete
+}
+
+Customer -- UC_Submit
+Customer -- UC_Status
+Customer -- UC_Cancel
+
+Technician -- UC_Accept
+Technician -- UC_Complete
+
+UC_Accept -- SMS
+UC_Complete -- SMS
+@enduml
