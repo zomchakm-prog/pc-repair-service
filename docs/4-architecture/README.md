@@ -1,34 +1,37 @@
+
 # Lab 4 — Architecture
 
-The model is one text file: [workspace.dsl](workspace.dsl) (Structurizr DSL). Both pictures below are **views of that
-one model**, exported from it.
+Модель системи описана в одному файлі: [workspace.dsl](workspace.dsl) (Structurizr DSL). Обидві діаграми нижче є представленнями цієї моделі, експортованими з неї.
 
-## System context view
+## Діаграма контексту системи
 
-![System context view](context.svg)
+![Діаграма контексту системи](context.svg)
 
-## Container view
+## Діаграма контейнерів
 
-![Container view](containers.svg)
+![Діаграма контейнерів](containers.svg)
 
-| Container | Technology | What it is responsible for |
+## Контейнери системи
+
+| Контейнер | Технологія | Відповідальність |
 |---|---|---|
-| **Web App** | _TODO_ | _TODO_ |
-| **API** | _TODO_ | _TODO_ |
-| **Database** | _TODO_ | _TODO_ |
+| **Вебзастосунок** | HTML, CSS, JavaScript | Надає інтерфейс для клієнтів і техніків: подання заявок та керування ними. |
+| **API** | Node.js, Express | Обробляє запити, перевіряє дані та реалізує бізнес-логіку системи. |
+| **База даних** | PostgreSQL | Зберігає інформацію про клієнтів, техніків, комп'ютери та заявки на ремонт. |
 
-## ADR-001 — TODO: the decision, as one short sentence
+## ADR-001 — Використання PostgreSQL для зберігання даних
 
-**Status:** accepted
+**Статус:** прийнято
 
-**Context.** _TODO: the situation that makes a decision necessary, and what makes it hard. Refer to your models:
-a use case step, an extension, a business rule._
+**Контекст.** Система зберігає дані клієнтів, техніків, комп'ютерів, заявок на ремонт і послуг. Між цими сутностями існують зв'язки, які потрібно підтримувати. Наприклад, кожна заявка належить клієнту та стосується конкретного комп'ютера. Це відображено в діаграмі класів і ERD з Lab 2.
 
-**Decision.** _TODO: what you decided, in the active voice: "The API …"._
+**Рішення.** Для зберігання даних системи використовується PostgreSQL — реляційна система керування базами даних.
 
-**Consequences.**
+**Наслідки.**
 
-- ✓ _TODO: what becomes easier or safer_
-- ✗ _TODO: what becomes harder — every real decision has a price_
+- ✓ Зовнішні ключі допомагають підтримувати цілісність зв'язків між даними.
+- ✓ Транзакції дозволяють виконувати пов'язані операції без часткового збереження змін.
+- ✗ Потрібно проєктувати структуру таблиць і зв'язки між ними.
+- ✗ Потрібно налаштовувати та підтримувати окремий сервер бази даних.
 
-**Alternatives that were rejected.** _TODO (optional): what else you considered, and why not._
+**Відхилені альтернативи.** SQLite — простіша в налаштуванні та не потребує окремого сервера, але для нашої системи обрано PostgreSQL, оскільки вона краще відповідає запланованій клієнт-серверній архітектурі.
