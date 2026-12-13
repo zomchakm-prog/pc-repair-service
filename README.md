@@ -4,7 +4,7 @@ PC Repair Service — це система для керування заявка
 
 | | |
 |---|---|
-| **Author** | Максим Зомчак, [назва групи] |
+| **Author** | Максим Зомчак, ІПЗ-32 |
 | **Roles** | Клієнт (Customer), Технік (Technician) |
 | **Main use case** | Створення заявки на ремонт (Submit Repair Request) |
 | **Entity with a life cycle** | RepairRequest (Заявка на ремонт): Created → Accepted → InProgress → Completed або Cancelled |
