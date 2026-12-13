@@ -1,3 +1,4 @@
+
 # Lab 2 — Structure and data
 
 ## Class diagram (domain model)
@@ -5,59 +6,142 @@
 ```mermaid
 classDiagram
     direction LR
-    class FirstClass {
-        attributeOne
-        attributeTwo
+
+    class Customer {
+        name
+        email
+        phone
     }
-    class SecondClass {
-        attributeOne
-        status : SecondClassStatus
+
+    class Technician {
+        name
+        email
+        phone
     }
-    class SecondClassStatus {
+
+    class Computer {
+        manufacturer
+        model
+        serialNumber
+    }
+
+    class RepairRequest {
+        description
+        createdAt
+        status : RepairRequestStatus
+    }
+
+    class RepairService {
+        name
+        description
+        price
+    }
+
+    class RepairRequestStatus {
         <<enumeration>>
-        StateOne
-        StateTwo
-        StateThree
-        StateFour
+        Created
+        Accepted
+        InProgress
+        Completed
+        Cancelled
     }
-    FirstClass "1" -- "0..*" SecondClass : verb
-    SecondClass ..> SecondClassStatus
+
+    Customer "1" -- "0..*" RepairRequest : submits
+    Computer "1" -- "0..*" RepairRequest : is repaired in
+    Technician "0..1" -- "0..*" RepairRequest : handles
+    RepairRequest "0..*" -- "0..*" RepairService : includes
+
+    RepairRequest ..> RepairRequestStatus
 ```
 
-How to read it:
+### How to read it
 
-- _TODO: one sentence for every association, in both directions. For example: "A Supervisor offers any number of
-  Topics; a topic has exactly one supervisor."_
+- Один клієнт може подати нуль або багато заявок. Кожна заявка належить рівно одному клієнту.
+- Один комп'ютер може мати нуль або багато заявок протягом часу. Кожна заявка стосується рівно одного комп'ютера.
+- Один технік може виконувати багато заявок. Кожна заявка може бути ще не призначена техніку або мати одного призначеного техніка.
+- Одна заявка може містити декілька послуг. Одна послуга може використовуватися в багатьох заявках.
 
-A rule that the diagram cannot show: _TODO (if you have one)_
+**A rule that the diagram cannot show:**
+
+Технік може прийняти лише заявку зі статусом `Created`. Після прийняття заявки її статус змінюється на `Accepted`.
 
 ## ERD
 
 ```mermaid
 erDiagram
-    first_classes ||--o{ second_classes : verb
-    first_classes {
+    customers ||--o{ repair_requests : submits
+    computers ||--o{ repair_requests : is_repaired_in
+    technicians o|--o{ repair_requests : handles
+    repair_requests ||--o{ repair_request_services : includes
+    repair_services ||--o{ repair_request_services : belongs_to
+
+    customers {
         integer id PK
-        text attribute_one
-        text attribute_two
+        text name
+        text email UK
+        text phone
     }
-    second_classes {
+
+    technicians {
         integer id PK
-        integer first_class_id FK
-        text attribute_one
+        text name
+        text email UK
+        text phone
+    }
+
+    computers {
+        integer id PK
+        text manufacturer
+        text model
+        text serial_number UK
+    }
+
+    repair_requests {
+        integer id PK
+        integer customer_id FK
+        integer computer_id FK
+        integer technician_id FK
+        text description
+        timestamp created_at
         text status
     }
+
+    repair_services {
+        integer id PK
+        text name
+        text description
+        decimal price
+    }
+
+    repair_request_services {
+        integer repair_request_id PK, FK
+        integer repair_service_id PK, FK
+    }
 ```
+
+### Explanation of the ERD
+
+- Кожен клас перетворено на окрему таблицю з первинним ключем `id`.
+- Зв'язки один-до-багатьох реалізовано за допомогою зовнішніх ключів.
+- Для зв'язку багато-до-багатьох між заявками та послугами створено проміжну таблицю `repair_request_services`.
+- Поле `technician_id` може бути порожнім, оскільки нова заявка спочатку не має призначеного техніка.
+- Статус заявки зберігається в колонці `status` як текстове значення з переліку `RepairRequestStatus`.
 
 ## From the class diagram to the ERD
 
 | In the class diagram | In the ERD | Rule used |
 |---|---|---|
-| class `FirstClass` | table `first_classes` | a class becomes a table; its name is plural and lower-case |
-| `FirstClass "1" -- "0..*" SecondClass` | `second_classes.first_class_id` FK | one-to-many: the foreign key is on the "many" side |
-| _TODO_ | | |
-| _TODO_ | | |
+| class `Customer` | table `customers` | Клас перетворюється на таблицю з первинним ключем. |
+| class `Technician` | table `technicians` | Клас перетворюється на таблицю з первинним ключем. |
+| class `Computer` | table `computers` | Атрибути класу стають колонками таблиці. |
+| class `RepairRequest` | table `repair_requests` | Атрибути класу стають колонками, а зв'язки реалізуються зовнішніми ключами. |
+| class `RepairService` | table `repair_services` | Клас перетворюється на таблицю з первинним ключем. |
+| class `RepairRequestStatus` | column `status` in `repair_requests` | Перелік станів зберігається як текстове значення. |
+| `Customer "1" -- "0..*" RepairRequest` | `repair_requests.customer_id` FK | Один-до-багатьох: зовнішній ключ розташовується на стороні багатьох. |
+| `Computer "1" -- "0..*" RepairRequest` | `repair_requests.computer_id` FK | Один-до-багатьох: зовнішній ключ розташовується на стороні багатьох. |
+| `Technician "0..1" -- "0..*" RepairRequest` | `repair_requests.technician_id` FK | Зовнішній ключ може бути порожнім, якщо технік ще не призначений. |
+| `RepairRequest "0..*" -- "0..*" RepairService` | table `repair_request_services` | Багато-до-багатьох: створюється проміжна таблиця з двома зовнішніми ключами, які разом утворюють первинний ключ. |
 
 **A rule the ERD cannot express — and where it will be enforced:**
 
-- _TODO_
+- Технік може прийняти лише заявку зі статусом `Created`. Це правило перевіряється в програмній логіці системи під час прийняття заявки. Первинні та зовнішні ключі не можуть самостійно перевірити правильність переходу між статусами.
