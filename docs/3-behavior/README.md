@@ -1,37 +1,42 @@
 # Lab 3 — Behavior
 
-## Sequence diagram: UC2 Do Something Else
+## Sequence diagram: UC1 Submit Repair Request
 
 <!-- Replace the title with the number and the name of YOUR main use case — the one you specified in Lab 1. -->
 
 ```mermaid
 sequenceDiagram
-    actor User as Role One
+    actor Customer
     participant Web as Web App
     participant API
     participant DB as Database
 
-    User->>Web: do something
-    Web->>API: POST /things
-    API->>DB: read what the rule needs
-    DB-->>API: rows
-    alt the rule says no
-        API-->>Web: 409 Conflict, with the reason
-        Web-->>User: shows the reason
-    else it is allowed
-        API->>DB: insert the thing
-        DB-->>API: saved
-        API-->>Web: 201 Created, with the thing
-        Web-->>User: shows the result
+    Customer->>Web: submit repair request
+    Web->>API: POST /repair-requests
+    API->>DB: check customer and computer data
+    DB-->>API: customer and computer data
+    API->>API: validate fault description
+
+    alt fault description is missing (4a)
+        API-->>Web: 400 Bad Request, missing description
+        Web-->>Customer: show validation error
+    else request data is valid
+        API->>DB: insert repair request with status Created
+        DB-->>API: saved repair request
+        API-->>Web: 201 Created, with the repair request
+        Web-->>Customer: show created repair request
     end
 ```
 
-How it follows the use case:
+### How it follows the use case
 
 | Use case | In the diagram |
 |---|---|
-| steps _TODO_ | _TODO: which messages_ |
-| extension _TODO_ | _TODO: which branch of `alt`_ |
+| Steps 1–3: customer starts submitting a request and enters computer information and fault description | `submit repair request`, `POST /repair-requests` |
+| Step 4: system validates the entered data | `check customer and computer data`, `validate fault description` |
+| Step 5: system creates the repair request with status `Created` | `insert repair request with status Created` |
+| Step 6: system confirms successful creation | `201 Created`, `show created repair request` |
+| Extension 4a: fault description is missing | First branch of `alt`: `400 Bad Request`, `show validation error`
 
 ## State machine: SecondClass
 
