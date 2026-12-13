@@ -1,45 +1,100 @@
-# Lab 5 — Build and check
 
-## What was built
+# Lab 5 — Реалізація та перевірка
 
-_TODO: one sentence — which use case, from where to where (for example: from an API call down to the database)._
+## Що було реалізовано
 
-| File | What it is | Model it follows |
+Реалізовано сценарій UC1 Submit Repair Request: від отримання HTTP-запиту через перевірку даних і бізнес-логіку до збереження заявки в базі даних SQLite.
+
+| Файл | Призначення | Модель, якій відповідає |
 |---|---|---|
-| `src/…` | _TODO_ | _TODO: which diagram or table of Labs 1–4_ |
-| `tests/…` | _TODO_ | _TODO_ |
+| `src/app.py` | Flask API та обробка HTTP-запитів | Lab 1 — специфікація UC1 |
+| `src/repair_service.py` | Бізнес-логіка створення заявки | Lab 1 — UC1 та BR-1 |
+| `src/database.py` | Підключення до SQLite, створення таблиць та початкових даних | Lab 2 — ERD |
+| `src/state_machine.py` | Правила переходів між станами заявки | Lab 3 — діаграма станів |
+| `tests/test_api.py` | Перевірка створення заявки та відхилення некоректних даних | Lab 1 — UC1 та BR-1 |
+| `tests/test_state_machine.py` | Перевірка дозволених і заборонених переходів | Lab 3 — діаграма станів |
 
-## How to run it
+## Як запустити програму
 
-_TODO: what must be installed (language and version). Then the exact commands, each in its own block._
+Необхідне програмне забезпечення: Python 3.13 та Flask.
+
+Встановлення залежностей:
 
 ```bash
-echo "TODO: the command that starts your program"
+python -m pip install -r requirements.txt
 ```
+
+Запуск програми:
 
 ```bash
-echo "TODO: the command that runs your tests"
+python -m src.app
 ```
 
-_TODO: one example of a request and its answer — the main success scenario; and one that is refused._
+Запуск автоматизованих тестів (в іншому терміналі):
 
-## The state machine in the code
+```bash
+python -m unittest discover -s tests -v
+```
 
-_TODO: the file and the name of the ONE place where the transitions are decided, and that piece of code (5–15 lines)._
+### Приклад успішного запиту
 
-## Code against the models
+Надсилання POST-запиту на адресу `/repair-requests`:
 
-Each row compares one thing in the models with the code. **Convergence** — the code is as designed.
-**Divergence** — the code has something the models do not. **Absence** — the models have something the code does not.
-Every difference has a decision: fix the code, fix the model, or accept it with a reason.
+```json
+{
+  "customer_id": 1,
+  "computer_id": 1,
+  "description": "Не вмикається комп'ютер"
+}
+```
 
-| # | In the models | In the code | Verdict | Decision |
+Очікуваний результат: HTTP 201 Created. У відповіді повертається створена заявка зі статусом `Created`.
+
+### Приклад відхиленого запиту
+
+```json
+{
+  "customer_id": 1,
+  "computer_id": 1,
+  "description": ""
+}
+```
+
+Очікуваний результат: HTTP 400 Bad Request із повідомленням про помилку. Заявка не створюється.
+
+## Реалізація діаграми станів у коді
+
+Переходи між станами визначені у файлі `src/state_machine.py` в одному словнику `TRANSITIONS`.
+
+```python
+TRANSITIONS = {
+    "Created": {"accept": "Accepted", "cancel": "Cancelled"},
+    "Accepted": {"startRepair": "InProgress", "cancel": "Cancelled"},
+    "InProgress": {"completeRepair": "Completed"},
+    "Completed": {},
+    "Cancelled": {},
+}
+```
+
+Функція `transition()` перевіряє словник і викликає `ValueError`, якщо перехід між станами не дозволений.
+
+## Порівняння коду з моделями
+
+Кожен рядок порівнює елемент моделі з його реалізацією в коді.
+
+- **Convergence** — код відповідає моделі.
+- **Divergence** — код містить те, чого немає в моделях.
+- **Absence** — у моделях є те, чого немає в коді.
+
+| № | У моделях | У коді | Результат | Рішення |
 |---|---|---|---|---|
-| 1 | _TODO_ | _TODO_ | _TODO_ | _TODO_ |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
-| 6 | | | | |
+| 1 | Lab 1: UC1 — подання заявки на ремонт | `POST /repair-requests` створює заявку | Convergence | Залишити реалізацію. |
+| 2 | Lab 1: BR-1 — опис несправності обов'язковий | Порожній або відсутній опис відхиляється | Convergence | Залишити перевірку. |
+| 3 | Lab 2: сутності Customer, Computer, RepairRequest | Створені відповідні таблиці SQLite із зовнішніми ключами | Convergence | Залишити структуру бази даних. |
+| 4 | Lab 3: п'ять станів заявки та визначені переходи | `TRANSITIONS` містить ті самі стани та дозволені переходи | Convergence | Залишити діаграму станів і реалізацію. |
+| 5 | Lab 4: API використовує Python і Flask | Застосунок використовує Flask для обробки HTTP-запитів | Convergence | Залишити обрані технології. |
+| 6 | Lab 4: вебзастосунок та зовнішній SMS-сервіс | Вебінтерфейс і SMS-інтеграція не реалізовані | Absence | Прийняти, оскільки лабораторна зосереджена на реалізації одного наскрізного сценарію UC1. |
 
-**What the comparison showed.** _TODO: two or three sentences._
+### Результати порівняння
+
+Реалізація відповідає основним вимогам і моделям, створеним у лабораторних роботах 1–4, у межах обраного сценарію. Вебінтерфейс та інтеграцію із SMS-сервісом не реалізовано, оскільки ця робота зосереджена на серверній частині — від отримання API-запиту до збереження даних у базі. Ці відмінності прийняті як обмеження обсягу реалізації.
