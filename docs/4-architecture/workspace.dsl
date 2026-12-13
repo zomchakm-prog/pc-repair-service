@@ -1,30 +1,31 @@
-workspace "Name of Your System" "One sentence: what the system is for." {
+
+workspace "Сервіс ремонту комп'ютерів" "Система для подання та керування заявками на ремонт комп'ютерів." {
 
     model {
-        roleOne = person "Role One" "What this person wants from the system"
-        roleTwo = person "Role Two" "What this person wants from the system"
+        customer = person "Клієнт" "Подає заявки на ремонт комп'ютерів."
+        technician = person "Технік" "Приймає заявки та виконує ремонт."
 
-        yourSystem = softwareSystem "Name of Your System" "What the system does, in one sentence" {
-            webApp = container "Web App" "What the users see and do here" "HTML, JavaScript" "Browser"
-            api = container "API" "The business rules of the system" "Python"
-            database = container "Database" "What the system remembers" "SQLite" "Database"
+        pcRepairService = softwareSystem "Сервіс ремонту комп'ютерів" "Система для подання та керування заявками на ремонт комп'ютерів." {
+            web = container "Вебзастосунок" "Надає інтерфейс для клієнтів і техніків." "HTML, CSS, JavaScript" "Browser"
+            api = container "API" "Обробляє запити, перевіряє дані та реалізує бізнес-логіку." "Node.js, Express"
+            db = container "База даних" "Зберігає дані клієнтів, техніків, комп'ютерів і заявок." "PostgreSQL" "Database"
         }
 
-        externalSystem = softwareSystem "External System" "What it does for your system" "External"
+        smsService = softwareSystem "SMS-сервіс" "Надсилає SMS-повідомлення користувачам." "External"
 
-        roleOne -> webApp "Does something with"
-        roleTwo -> webApp "Does something else with"
-        webApp -> api "Calls" "JSON/HTTP"
-        api -> database "Reads and writes" "SQL"
-        api -> externalSystem "Sends something through" "HTTPS"
+        customer -> web "Подає заявки через"
+        technician -> web "Керує заявками через"
+        web -> api "Надсилає запити до" "JSON/HTTP"
+        api -> db "Читає та записує дані" "SQL"
+        api -> smsService "Надсилає повідомлення через" "HTTPS"
     }
 
     views {
-        systemContext yourSystem "context" {
+        systemContext pcRepairService "context" {
             include *
             autolayout tb
         }
-        container yourSystem "containers" {
+        container pcRepairService "containers" {
             include *
             autolayout tb
         }
