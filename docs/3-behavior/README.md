@@ -60,28 +60,29 @@ stateDiagram-v2
 
 Стани відповідають значенням переліку `RepairRequestStatus` у [діаграмі класів](../2-structure/README.md).
 
-## State-event table
 
-Every state meets every event. A cell says what happens: **→ State** (a transition), **reject** (the user gets an
-error, nothing changes), **ignore** (nothing changes, no error) or **n/a** (the event cannot occur in this state).
-No cell stays empty.
+## Таблиця станів і подій
 
-| State \ Event | eventOne | eventTwo | eventThree |
+Кожна комірка показує результат події для відповідного стану: **→ State** — перехід до іншого стану, **reject** — подію відхилено, стан не змінюється, **ignore** — подію проігноровано без помилки, **n/a** — подія неможлива в цьому стані.
+
+| Стан \ Подія | `accept` | `cancel` | `startRepair` | `completeRepair` |
+|---|---|---|---|---|
+| **Created** | → `Accepted`, якщо технік може взяти заявку; інакше reject | → `Cancelled` | reject | reject |
+| **Accepted** | reject | → `Cancelled` | → `InProgress` | reject |
+| **InProgress** | reject | reject | reject | → `Completed` |
+| **Completed** | reject | reject | reject | reject |
+| **Cancelled** | reject | reject | reject | reject |
+
+
+## Знахідки
+
+| № | Комірка | Що показала таблиця | Рішення |
 |---|---|---|---|
-| **StateOne** | → StateTwo, if the guard holds; else reject | → StateFour | _TODO_ |
-| **StateTwo** | _TODO_ | _TODO_ | → StateThree |
-| **StateThree** | _TODO_ | _TODO_ | _TODO_ |
-| **StateFour** | _TODO_ | _TODO_ | _TODO_ |
+| **F1** | `Cancelled × accept` | Технік може спробувати прийняти заявку, яку клієнт уже скасував. | Відхиляти таку дію (`reject`). Перед прийняттям перевіряти поточний статус заявки. Діаграма вже не дозволяє перехід із `Cancelled` до `Accepted`, тому змінювати її не потрібно. |
 
-## Findings
+## Тести, що випливають із моделі
 
-| # | Cell | What the table showed | Decision |
+| Тест | Події | Очікуваний результат | Що перевіряє |
 |---|---|---|---|
-| **F1** | _TODO: State × event_ | _TODO: what you had not thought about_ | _TODO: what you decided, and what you changed in the diagram_ |
-
-## Tests that follow from the model (optional now — you automate at least one in Lab 5)
-
-| Test | Events | Expected | Covers |
-|---|---|---|---|
-| TC1 | _TODO_ | _TODO_ | the main path |
-| TC2 | _TODO_ | _TODO_ | a "reject" cell |
+| TC1 | `accept` → `startRepair` → `completeRepair` | Заявка переходить `Created` → `Accepted` → `InProgress` → `Completed`. | Основний шлях ремонту. |
+| TC2 | `cancel` → `accept` | Після переходу в `Cancelled` подія `accept` відхиляється, стан залишається `Cancelled`. | Заборону прийняття скасованої заявки. |
