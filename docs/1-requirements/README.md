@@ -1,40 +1,45 @@
-# Lab 1 — Requirements
 
-## Use case diagram
+# Лабораторна робота 1 — Вимоги
 
-![Use case diagram](use-case-diagram.svg)
+## Діаграма варіантів використання
 
-Source: [use-case-diagram.puml](use-case-diagram.puml)
+![Діаграма варіантів використання](diagram.svg)
 
-| Actor | Kind | What they want from the system |
+Джерело: [use-case-diagram.puml](diagram.puml)
+
+| Актор | Тип | Що хоче отримати від системи |
 |---|---|---|
-| **Role One** | primary, a person | _TODO_ |
-| **Role Two** | primary, a person | _TODO_ |
-| **External System** | supporting, an external system | _TODO: what the system uses it for_ |
+| **Клієнт** | основний, людина | Створювати заявки на ремонт, переглядати їхній статус та скасовувати заявки. |
+| **Технік** | основний, людина | Приймати заявки в роботу та завершувати ремонт. |
+| **SMS-сервіс** | допоміжний, зовнішня система | Надсилати клієнту SMS-повідомлення про зміну статусу заявки. |
 
-## Use case specification: UC2 Do Something Else
+## Специфікація варіанта використання: UC1 — Подати заявку на ремонт
 
-<!-- Replace the title with the number and the name of YOUR main use case — the same name as in the diagram. -->
-
-| Field | Content |
+| Поле | Зміст |
 |---|---|
-| **Primary actor** | _TODO: the actor who starts the use case_ |
-| **Level** | user goal |
-| **Precondition** | _TODO: what is already true before the use case starts (for example: the customer is signed in)_ |
-| **Success guarantee** | _TODO: what is true in the system after success — something you could check in the database_ |
+| **Основний актор** | Клієнт |
+| **Рівень** | Мета користувача |
+| **Передумова** | Клієнт має доступ до системи. |
+| **Гарантія успіху** | У системі створено нову заявку на ремонт зі статусом «Створена», яка містить опис несправності та інформацію про комп'ютер. |
 
-**Main success scenario**
+**Основний успішний сценарій**
 
-1. _TODO: Role One does …_
-2. _TODO: System does …_
-3. _TODO_
-4. _TODO_
-5. _TODO_
+1. Клієнт починає створення заявки на ремонт.
+2. Система пропонує вказати інформацію про комп'ютер та опис несправності.
+3. Клієнт вводить необхідну інформацію.
+4. Система перевіряє введені дані.
+5. Система створює заявку зі статусом «Створена».
+6. Система повідомляє клієнта про успішне створення заявки.
 
-**Extensions**
+**Альтернативні сценарії**
 
-- **2a.** _TODO: the condition_:
-  _TODO: what the system does. The use case continues at step … / The use case ends._
-- **4a.** _TODO_
+- **3a.** Клієнт не вказав опис несправності:
+  Система повідомляє, що опис несправності є обов'язковим. Сценарій продовжується з кроку 2.
 
-**Words used above.** _TODO (optional): every word that a reader could understand in two ways, with one meaning._
+- **4a.** Виникла помилка під час створення заявки:
+  Система повідомляє клієнта про помилку. Варіант використання завершується без створення заявки.
+
+**Терміни**
+
+- **Заявка на ремонт** — запис у системі, який містить інформацію про комп'ютер, опис несправності та поточний статус ремонту.
+- **Статус заявки** — поточний стан виконання заявки на ремонт.
