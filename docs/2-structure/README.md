@@ -46,10 +46,10 @@ classDiagram
         Cancelled
     }
 
-    Customer "1" -- "0..*" RepairRequest : submits
-    Computer "1" -- "0..*" RepairRequest : is repaired in
-    Technician "0..1" -- "0..*" RepairRequest : handles
-    RepairRequest "0..*" -- "0..*" RepairService : includes
+    Customer "1" -- "0..*" RepairRequest : подає
+    Computer "1" -- "0..*" RepairRequest : стосується
+    Technician "0..1" -- "0..*" RepairRequest : виконує
+    RepairRequest "0..*" -- "0..*" RepairService : містить
 
     RepairRequest ..> RepairRequestStatus
 ```
