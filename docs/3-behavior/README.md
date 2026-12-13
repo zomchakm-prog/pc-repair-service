@@ -1,59 +1,64 @@
 # Lab 3 — Behavior
 
-## Sequence diagram: UC1 Submit Repair Request
+## Діаграма послідовності: UC1 — Подати заявку на ремонт
 
 <!-- Replace the title with the number and the name of YOUR main use case — the one you specified in Lab 1. -->
 
 ```mermaid
 sequenceDiagram
     actor Customer
-    participant Web as Web App
+    participant Web as Вебзастосунок
     participant API
-    participant DB as Database
+    participant DB as База даних
 
-    Customer->>Web: submit repair request
+    Customer->>Web: подає заявку на ремонт
     Web->>API: POST /repair-requests
-    API->>DB: check customer and computer data
-    DB-->>API: customer and computer data
-    API->>API: validate fault description
+    API->>DB: перевіряє дані клієнта та комп'ютера
+    DB-->>API: повертає дані клієнта та комп'ютера
+    API->>API: перевіряє опис несправності
 
-    alt fault description is missing (4a)
-        API-->>Web: 400 Bad Request, missing description
-        Web-->>Customer: show validation error
-    else request data is valid
-        API->>DB: insert repair request with status Created
-        DB-->>API: saved repair request
-        API-->>Web: 201 Created, with the repair request
-        Web-->>Customer: show created repair request
+    alt опис несправності відсутній (4a)
+        API-->>Web: 400 Bad Request, відсутній опис несправності
+        Web-->>Customer: показує помилку перевірки даних
+    else дані заявки правильні
+        API->>DB: зберігає заявку зі статусом Created
+        DB-->>API: повертає збережену заявку
+        API-->>Web: 201 Created, повертає створену заявку
+        Web-->>Customer: показує створену заявку
     end
 ```
 
-### How it follows the use case
+### Відповідність сценарію використання
 
-| Use case | In the diagram |
+| Сценарій використання | Відповідні повідомлення на діаграмі |
 |---|---|
-| Steps 1–3: customer starts submitting a request and enters computer information and fault description | `submit repair request`, `POST /repair-requests` |
-| Step 4: system validates the entered data | `check customer and computer data`, `validate fault description` |
-| Step 5: system creates the repair request with status `Created` | `insert repair request with status Created` |
-| Step 6: system confirms successful creation | `201 Created`, `show created repair request` |
-| Extension 4a: fault description is missing | First branch of `alt`: `400 Bad Request`, `show validation error`
+| Кроки 1–3: клієнт починає подання заявки та вводить дані комп'ютера й опис несправності | `подає заявку на ремонт`, `POST /repair-requests` |
+| Крок 4: система перевіряє введені дані | `перевіряє дані клієнта та комп'ютера`, `перевіряє опис несправності` |
+| Крок 5: система створює заявку зі статусом `Created` | `зберігає заявку зі статусом Created` |
+| Крок 6: система підтверджує успішне створення заявки | `201 Created`, `показує створену заявку` |
+| Альтернативний сценарій 4а: опис несправності відсутній | Перша гілка `alt`: `400 Bad Request`, `показує помилку перевірки даних` |
 
-## State machine: SecondClass
-
-<!-- Replace SecondClass with the name of YOUR entity with a life cycle. -->
+## Діаграма станів: RepairRequest
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> StateOne : create
-    StateOne --> StateTwo : eventOne [guard] / effect
-    StateOne --> StateFour : eventTwo
-    StateTwo --> StateThree : eventThree
-    StateThree --> [*]
-    StateFour --> [*]
+
+    [*] --> Created : submitRequest
+
+    Created --> Accepted : accept [технік може взяти заявку] / призначити техніка
+    Created --> Cancelled : cancel
+
+    Accepted --> InProgress : startRepair
+    Accepted --> Cancelled : cancel
+
+    InProgress --> Completed : completeRepair
+
+    Completed --> [*]
+    Cancelled --> [*]
 ```
 
-The states are the values of the enumeration in the [class diagram](../2-structure/README.md).
+Стани відповідають значенням переліку `RepairRequestStatus` у [діаграмі класів](../2-structure/README.md).
 
 ## State-event table
 
