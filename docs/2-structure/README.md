@@ -69,11 +69,11 @@ classDiagram
 
 ```mermaid
 erDiagram
-    customers ||--o{ repair_requests : submits
-    computers ||--o{ repair_requests : is_repaired_in
-    technicians o|--o{ repair_requests : handles
-    repair_requests ||--o{ repair_request_services : includes
-    repair_services ||--o{ repair_request_services : belongs_to
+    customers ||--o{ repair_requests : подають
+    computers ||--o{ repair_requests : стосуються
+    technicians o|--o{ repair_requests : виконують
+    repair_requests ||--o{ repair_request_services : містять
+    repair_services ||--o{ repair_request_services : використовуються_у
 
     customers {
         integer id PK
