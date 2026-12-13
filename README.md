@@ -1,15 +1,14 @@
-# Name of Your System
+# PC Repair Service
 
-_TODO: 3–5 sentences. What is the system? Who uses it? Which problem does it solve — how is this done today, and
-what goes wrong?_
+PC Repair Service — це система для керування заявками на ремонт комп’ютерної техніки. Клієнти використовують її для створення заявок, опису несправностей та відстеження статусу ремонту. Техніки переглядають заявки, приймають їх у роботу та оновлюють інформацію про виконання ремонту. Зараз цей процес часто організовують через телефонні дзвінки або повідомлення, через що заявки можуть губитися, інформація плутатися, а клієнти не знати поточного статусу ремонту.
 
 | | |
 |---|---|
-| **Author** | _TODO: Surname Name, group_ |
-| **Roles** | _TODO: at least two human roles_ |
-| **Main use case** | _TODO: the use case that you specify in Lab 1 and build in Lab 5_ |
-| **Entity with a life cycle** | _TODO: its name and its states, e.g. Booking: Requested → Confirmed, Cancelled or Completed_ |
-| **External system** | _TODO: its name (in the code of Lab 5 it may be simulated)_ |
+| **Author** | Максим Зомчак, [назва групи] |
+| **Roles** | Клієнт (Customer), Технік (Technician) |
+| **Main use case** | Створення заявки на ремонт (Submit Repair Request) |
+| **Entity with a life cycle** | RepairRequest (Заявка на ремонт): Created → Accepted → InProgress → Completed або Cancelled |
+| **External system** | SMS Service (Сервіс SMS-повідомлень) |
 
 ## Labs
 
@@ -25,12 +24,11 @@ How AI was used: [docs/ai-log.md](docs/ai-log.md).
 
 ## Business rules
 
-The rules of your subject area that the system must keep, whoever uses it. Write two in Lab 1; add a row whenever
-you find another one (a guard or a time event of your state machine in Lab 3 is a business rule too).
+Правила предметної області, яких система повинна дотримуватися незалежно від того, хто нею користується.
 
 | # | Rule |
 |---|---|
-| BR-1 | _TODO: e.g. A student has at most one active application — one that is Submitted or Accepted._ |
-| BR-2 | _TODO_ |
+| BR-1 | Клієнт повинен вказати опис несправності під час створення заявки на ремонт. |
+| BR-2 | Лише технік може прийняти заявку на ремонт і змінити її статус на InProgress. |
 
 <!-- Everything marked TODO is yours to replace. When a lab is finished, no TODO is left on its page. -->
